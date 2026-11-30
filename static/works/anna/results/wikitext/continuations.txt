@@ -1,0 +1,43 @@
+WikiText-2の生成例
+
+開始文  Once upon a time
+学習済みの2,400ステップ時点の重みを使用。直近最大64トークンを状態にして、次トークンを順にサンプリング。
+生成長 64トークン、温度1.0、語彙の絞り込みなし、生成乱数シード42、CPU。
+最初のトークン候補は上位3件。引用符内の先頭空白はトークンに含まれる。
+
+学習シード1　重み減衰のみ
+最初のトークン候補　" ." 23.35%  " ," 15.72%  " in" 6.66%
+Once upon a time . Ty interfépula of them in Jurchen , brow her 19th century , an them from his story Infulfare 110 in Ne Maroles , althoughtands the species interv
+
+学習シード1　ANNA
+最初のトークン候補　" ." 20.19%  " ," 11.58%  " in" 6.54%
+Once upon a time . Ty interfét Dahaz Jurchen , bhanked upile stack in an them from his rece Infully on 11 . September 16 , Love Zad the speces somm
+
+学習シード1　ランダム近傍
+最初のトークン候補　" ." 19.53%  " ," 12.21%  " in" 5.84%
+Once upon a time to sty inviépulates by Barfectorld Whehan mova ( streash them ) 
+ In the Infully 's Ecycard Polumcia Pover Zadadul . a somm
+
+学習シード2　重み減衰のみ
+最初のトークン候補　" ," 18.05%  " ." 11.48%  " of" 9.47%
+Once upon a time to sty interféth Dahaz Jucci , but heavile was also declacked from them from his story Inkow ins originy . After with carely with the veryth species in he ad
+
+学習シード2　ANNA
+最初のトークン候補　" ," 14.51%  " ." 14.09%  " of" 8.46%
+Once upon a time to sty interfé of Daha in Jurica Teckhan mucile staras , them from his hist Inkin in Sufty Champion uons and shoped the very of species soment
+
+学習シード2　ランダム近傍
+最初のトークン候補　" ." 17.13%  " ," 14.78%  " of" 5.99%
+Once upon a time to sty interfétula .. Brefector Techhan also was also declained from them from his reduced to usually orftches landons and shen with the very the spireents in he ad
+
+学習シード3　重み減衰のみ
+最初のトークン候補　" ," 12.83%  " ." 6.90%  " in" 6.08%
+Once upon a time New S interiæour Dahaz Jonoham , burank was in a streas , them from the story Inkinials formy inflectons and shops of versions between 18777
+
+学習シード3　ANNA
+最初のトークン候補　" ," 14.03%  " ." 12.02%  " the" 7.25%
+Once upon a time . Ty interfæ imulites by the Jurcora , barrose washether streas , them from the story Inkish in Suftcola . The 1690 PC Zuomul . In in he ,
+
+学習シード3　ランダム近傍
+最初のトークン候補　" the" 11.90%  " ," 11.49%  " ." 7.03%
+Once upon a time Numb interest a runulatain provending — Tech to the mucile streas , Taydur . Infinial Suftcastiog ule career Presential Lombine Cange R

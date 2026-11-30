@@ -1,0 +1,44 @@
+WikiText-2の生成例
+
+開始文  The film was released in
+学習済みの2,400ステップ時点の重みを使用。直近最大64トークンを状態にして、次トークンを順にサンプリング。
+生成長 64トークン、温度1.0、語彙の絞り込みなし、生成乱数シード42、CPU。
+最初のトークン候補は上位3件。引用符内の先頭空白はトークンに含まれる。
+
+学習シード1　重み減衰のみ
+最初のトークン候補　" the" 24.24%  " a" 5.93%  " 19" 3.60%
+The film was released in New S interfætula of them in Jurchen , brow her 1910s and 2010 them from his received usements or Ecybs ulet shen with the very the species interv
+
+学習シード1　ANNA
+最初のトークン候補　" the" 24.25%  " 19" 5.30%  " a" 4.38%
+The film was released in Numb in 1996 and is imulating by the Jurchen , but to the move a stack in an them from his rece Infully 's Econe . In 1681 , the Zx the speces somm
+
+学習シード1　ランダム近傍
+最初のトークン候補　" the" 31.29%  " a" 5.51%  " 19" 2.94%
+The film was released in New Such.ét Daha in Jurchen , during 100 move ( stack , an them ) 
+ = = Infully on 110 Scardrons and shenget Zadadul . In 177
+
+学習シード2　重み減衰のみ
+最初のトークン候補　" the" 20.67%  " a" 5.50%  "st" 4.74%
+The film was released in New S interfèmula of Len Jurchen , but to the mucile starrack them from his hist Inkakem 's Ecybe Polumsland Presentervan species in he ad
+
+学習シード2　ANNA
+最初のトークン候補　" the" 27.31%  " a" 5.94%  " 19" 2.58%
+The film was released in New Suppyépulaha in Jurchen , but he resigned up as stack in an them from his story Inforthern Juc Champion uons and shoped with Z . the spire manoment
+
+学習シード2　ランダム近傍
+最初のトークン候補　" the" 25.31%  " a" 4.91%  "ter" 3.92%
+The film was released in Numb interfétula .. Brefectora , brow mucile , but was an them from his reduced to usually orftches landons and shen with the very the spireents in he ad
+
+学習シード3　重み減衰のみ
+最初のトークン候補　" the" 26.38%  " 19" 4.51%  " a" 4.46%
+The film was released in Numb interited a runulatain them in Jurcoria , but heaved tohes streas suffortly reduces when his plures ascolutionally with career with the version between 18777
+
+学習シード3　ANNA
+最初のトークン候補　" the" 29.45%  " a" 4.43%  " 19" 4.35%
+The film was released in New S interfæ Aulaha . Juranai , barrose washether streas , T ) 
+ = An Inkinemb 11ches landons = = = = = = = = the sp . In sorm
+
+学習シード3　ランダム近傍
+最初のトークン候補　" the" 26.95%  "ter" 4.71%  " 19" 4.13%
+The film was released in New S interiætula of them in Juricaa , but heavi was also decreased in an Taydur . Infinial Suftcasti landle carey Presential Lombine Cange R
