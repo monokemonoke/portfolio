@@ -1,8 +1,3 @@
----
-title: "ANNAと汎化の獲得速度"
-layout: mbti-report
-description: "ANNAによる学習速度と汎化性能の変化を、剰余除算、2段推論、WikiText-2で比較した実験レポートです。"
----
 <!doctype html>
 <html lang="ja">
 <head>
@@ -10,31 +5,16 @@ description: "ANNAによる学習速度と汎化性能の変化を、剰余除�
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="ANNAによる汎化の加速を、剰余除算、2段推論、WikiText-2の3実験で比較した報告。">
   <title>ANNAと汎化の獲得速度</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #2e2925;
-      --muted: #665c53;
-      --accent: #80553f;
-      --paper: #fff;
-      --line: #e5ded5;
-      --tint: #f9f4ed;
-      --teal-tint: #f1f7f5;
-      font: 15px/1.65 "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--paper); }
-    main { max-width: 1040px; margin-inline: auto; padding: clamp(26px, 6vw, 68px) clamp(16px, 4.2vw, 38px) 48px; }
-    h1 {
-      margin: 0 0 12px;
-      font: 600 clamp(1.85rem, 5.2vw, 2.65rem)/1.25 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-      letter-spacing: -.025em;
-    }
-    .lead { margin: 0; max-width: 60ch; font-size: clamp(.98rem, 1.7vw, 1.12rem); }
-    .meta { margin: 8px 0 20px; color: var(--muted); font-size: .84rem; }
-    a { color: var(--accent); text-decoration-color: #bfa291; text-underline-offset: .2em; }
-    a:hover { color: #543323; text-decoration-color: currentColor; }
-    a:focus-visible, summary:focus-visible { outline: 2px solid #007d79; outline-offset: 4px; border-radius: 2px; }
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+
+
+
+
+
+
+
     table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     th, td { padding: 10px 13px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
     thead th { background: var(--tint); font-size: .86rem; }
@@ -42,12 +22,12 @@ description: "ANNAによる学習速度と汎化性能の変化を、剰余除�
     .overview th:first-child { width: 41%; }
     .overview td:last-child { background: var(--teal-tint); }
     .overview td strong { font-size: 1.12em; }
-    .overview tbody th a { color: var(--ink); text-decoration-color: #c5ad9e; }
+
     .second-line { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
     .note { margin: 6px 0 0; color: var(--muted); font-size: .82rem; }
     .study { margin-top: 38px; padding-top: 14px; border-top: 1px solid var(--line); }
     .study header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-    h2 { margin: 0; color: var(--accent); font-size: 1.32rem; font-weight: 650; }
+
     .data-link { white-space: nowrap; font-size: .82rem; }
     .context { margin: 4px 0 2px; font-size: .91rem; color: var(--muted); }
     figure { margin: 6px 0 0; }
@@ -93,7 +73,7 @@ description: "ANNAによる学習速度と汎化性能の変化を、剰余除�
       overflow-wrap: anywhere;
       font: .84rem/1.55 ui-monospace, monospace;
     }
-    footer { display: flex; flex-wrap: wrap; gap: 8px 18px; border-top: 1px solid var(--line); margin-top: 30px; padding-top: 12px; font-size: .86rem; }
+
     @media (max-width: 540px) {
       .study { margin-top: 30px; }
       th, td { padding: 8px 7px; }
@@ -108,9 +88,14 @@ description: "ANNAによる学習速度と汎化性能の変化を、剰余除�
       .study, figure, table { break-inside: avoid; }
       * { print-color-adjust: exact; }
     }
-  </style>
+</style>
+<link rel="stylesheet" href="../../style.css">
+<link rel="icon" href="../../profile.jpg">
 </head>
-<body>
+<body class="report"><header>
+    <a class="brand" href="../../">monokemonoke</a>
+    <nav aria-label="メイン"><a href="../../blog/" aria-current="page">Blog</a><a href="../../profile/">Profile</a></nav>
+  </header>
 <main>
   <header>
     <h1>ANNAと汎化の獲得速度</h1>
@@ -221,9 +206,15 @@ description: "ANNAによる学習速度と汎化性能の変化を、剰余除�
   </details>
 
   <footer>
-    <a href="../">← 作品一覧</a>
+    <a href="../../blog/">← Blog</a>
     <a href="https://the-puzzler.github.io/blog/beautiful-on-the-inside/">ANNA原記事</a>
   </footer>
 </main>
+  <footer>
+    <small>© monokemonoke</small>
+    <a href="https://github.com/monokemonoke" aria-label="GitHub" title="GitHub"></a>
+    <a href="https://twitter.com/monokemonoke" aria-label="X" title="X"></a>
+    <a href="https://speakerdeck.com/monokemonoke" aria-label="Speaker Deck" title="Speaker Deck"></a>
+  </footer>
 </body>
 </html>
