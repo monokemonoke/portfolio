@@ -1,0 +1,154 @@
+/* SmartHR Design System の文字・余白・色を基準に、暗色はサイト独自の配色。 */
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #23221e;
+  --muted: #706d65;
+  --accent: #0071c1;
+  --line: #deddd9;
+  --tint: #f6f7f8;
+  --highlight: #edf6ff;
+  --small: .857rem;
+  --large: 1.2rem;
+  --xl: 1.5rem;
+  --xxl: 2rem;
+  --gap: 1rem;
+  --section: 3rem;
+  font: 100%/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  text-autospace: normal;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #17191c;
+    --ink: #f5f5f4;
+    --muted: #bbbfc5;
+    --accent: #87caff;
+    --line: #41464c;
+    --tint: #23272c;
+    --highlight: #173249;
+  }
+}
+* { box-sizing: border-box; }
+body { width: min(100% - 2rem, 42rem); margin: auto; overflow-wrap: anywhere; }
+body > header, body > footer, body > header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+body > header, body > footer { padding-block: var(--gap); font-size: var(--small); }
+body > header { border-bottom: 1px solid var(--line); }
+body > footer { gap: .25rem; border-top: 1px solid var(--line); margin-top: var(--section); color: var(--muted); }
+body > footer small, .brand { margin-right: auto; font-size: inherit; }
+body > header a, body > footer a { padding-block: .75rem; color: inherit; text-decoration: none; }
+body > header .brand { font-size: 1rem; font-weight: 700; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:is(:hover, [aria-current]) { color: var(--accent); text-decoration: underline; }
+[aria-current] { font-weight: bold; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+main { margin-top: var(--section); }
+h1, h2, h3 { line-height: 1.25; text-wrap: balance; color: var(--ink); font-weight: 700; }
+h1 { font-size: var(--xxl); margin: 0 0 1.5rem; }
+h2 { font-size: var(--xl); margin: var(--section) 0 var(--gap); }
+h3 { font-size: var(--large); margin: 2rem 0 var(--gap); }
+.intro { display: flex; align-items: center; gap: 1.5rem; }
+.intro img, .profile img { border-radius: 50%; }
+.intro h1 { margin: 0; }
+.intro p { margin: .5rem 0 0; line-height: 1.75; }
+.profile-title { font-size: var(--xl); margin-bottom: var(--section); }
+.profile-title::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: .75rem;
+  background: linear-gradient(to right, #4da9d3 62%, #a9ca55 62%);
+}
+.profile {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  align-items: center;
+  gap: clamp(1rem, 5vw, 2.5rem);
+}
+.profile img { width: 100%; height: auto; }
+.profile h2 { margin: 0; font-size: clamp(1rem, 4.7vw, 2rem); }
+.profile ul { padding-left: 1.25em; margin: 1rem 0 0; line-height: 1.75; }
+.profile li + li { margin-top: .5rem; }
+@media (width < 32rem) {
+  .profile { align-items: start; grid-template-columns: 24% 1fr; }
+  .profile ul { font-size: var(--small); }
+}
+.posts { list-style: none; padding: 0; margin: 0; }
+.posts li + li { border-top: 1px solid var(--line); }
+.posts a { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 1.5rem; padding-block: var(--gap); text-decoration: none; }
+.posts time { color: var(--muted); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.posts a:hover { text-decoration: underline; background: var(--tint); }
+summary { cursor: pointer; }
+main > article:not(.question-comparison) {
+  line-height: 1.75;
+  & h1 { margin-top: .5rem; }
+  & img { max-width: 100%; height: auto; }
+  & :is(time, figcaption, blockquote) { color: var(--muted); }
+  & :is(pre, table) { display: block; overflow-x: auto; }
+  & :is(th, td) { padding: .5rem 1rem; border-bottom: 1px solid var(--line); }
+  & :is(pre, details) { padding: var(--gap); border: 1px solid var(--line); border-radius: 4px; }
+  & :is(pre, code) { text-autospace: no-autospace; overflow-wrap: normal; }
+  & blockquote { margin-inline: 0; border-left: 3px solid var(--accent); padding-left: var(--gap); }
+}
+.report {
+  width: min(100% - 2rem, 60rem);
+  --text: var(--ink);
+  --surface: var(--paper);
+  --note: var(--tint);
+  --teal-tint: var(--highlight);
+  --marker: var(--ink);
+}
+.report main { line-height: 1.75; }
+.report h1 { margin-bottom: var(--gap); }
+.report .lead { max-width: 42rem; margin: 0; }
+.report :is(.meta, .note, .context, .map-hint) { color: var(--muted); font-size: var(--small); }
+.report .meta { margin: .5rem 0 1.5rem; }
+.report table { font-variant-numeric: tabular-nums; }
+.report .study h2 { margin: 0; }
+.report main > footer { margin-top: 2rem; }
+.report .chart-scroll, .report .legend { color-scheme: light; background: white; color: #23221e; }
+.report .chart-scroll { --text: #23221e; --line: #deddd9; }
+.report .legend { padding: .5rem; }
+@media (width < 42rem) {
+  :root { --xxl: 1.8rem; --section: 2rem; }
+  body > header, body > header nav { gap: 1rem; }
+  body > header, body > footer { padding-block: .5rem; }
+  .posts a { grid-template-columns: 1fr; gap: .25rem; }
+  .intro { flex-direction: column; align-items: start; gap: var(--gap); }
+  .intro img { width: 5rem; height: auto; }
+}
+
+/* Simple Icons */
+body > footer a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+body > footer a::before {
+  content: "";
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentColor;
+  mask: url("github.svg") center / contain no-repeat;
+  forced-color-adjust: none;
+}
+body > footer a[aria-label="X"]::before {
+  mask-image: url("x.svg");
+  width: 1.125rem;
+  height: 1.125rem;
+}
+body > footer a[aria-label="Speaker Deck"]::before {
+  mask-image: url("speakerdeck.svg");
+  width: 1.5rem;
+  height: 1.5rem;
+}
