@@ -1,4 +1,3 @@
-/* SmartHR Design System の文字・余白・色を基準に、暗色はサイト独自の配色。 */
 :root {
   color-scheme: light;
   --paper: #fff;
