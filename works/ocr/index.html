@@ -14,11 +14,11 @@
 <main>
 <time datetime="2026-12-15">2026/12/15</time>
 <h1>日本語文書OCRの仕組みと学習方法</h1>
-<p>注文書の画像を貼り付けてから、編集できる文書になるまでを追います。</p>
-<small>「再生」で処理の流れを追えます。注文書と予測結果は説明用の例です。</small>
+<small>注文書と認識結果は説明用の例です。</small>
 
 <section id="page">
 <h2>01　画像を貼り付けると？</h2>
+<small class="hint">左右にスワイプでコマ送り</small>
 <figure id="page-frames">
 <img src="frames/page0.png" width="960" height="986" alt="画像を貼り付ける 画像を開いてプレビューを表示。 ここで「読み取る」を押します。">
 <img src="frames/page1.png" width="960" height="986" alt="傾きを補正 → 白黒の濃淡に変換 文字の大きさを見積もり、ページを縮尺調整。 縦横が32の倍数になるよう余白を足します。">
@@ -28,7 +28,6 @@
 <img src="frames/page5.png" width="960" height="986" alt="③ 式 → 文字モデル → 数式モデル 数式らしい行だけ追加で解析。 式を表す言語 LaTeX で書き出します。">
 <img src="frames/page6.png" width="960" height="986" alt="編集できる Markdown が完成 見出し ＋ 表 ＋ 数式を読み順に連結。 デモで修正 → コピーまたは .md で保存">
 </figure>
-<small>ブラウザ内で完結　·　Canvas で画像処理 → ONNX Runtime Web でモデルを実行</small>
 </section>
 <section id="layout">
 <h2>02　表はどこにある？</h2>
@@ -39,7 +38,7 @@
 <img src="frames/layout3.png" width="960" height="1178" alt="12枚の地図を出力（上は3枚の例） 10枚は行や表などの確率、 残り2枚は文字サイズと位置のずれを表します。">
 <img src="frames/layout4.png" width="960" height="1178" alt="予測マップ → 読み取る範囲 JavaScriptで反応の強い場所をまとめ、 元の画像から行やセルを切り出します。">
 </figure>
-<small>レイアウトモデル　·　CNNは小さなフィルターを画像上で動かし、線や形の特徴を拾います。1/2 などの数字は縦横の縮尺です。</small>
+<small>1/2 などの数字はモデルの入力画像に対する縦横の縮尺です。</small>
 </section>
 <section id="line">
 <h2>03　「注文書」の3文字をどう読む？</h2>
@@ -49,7 +48,6 @@
 <img src="frames/line2.png" width="960" height="1062" alt="同じ特徴から2つを同時に予測 左は文字の中心らしさ。右はその位置で 6,996種類のうちどの文字らしいか。">
 <img src="frames/line3.png" width="960" height="1062" alt="近くの反応をまとめる → 注文書 中心付近の候補をまとめ、左から並べます。 隣り合う文字の出やすさも候補選びに使います。">
 </figure>
-<small>表の中も同じモデルで、セル内の行を読み取ります。</small>
 </section>
 <section id="math">
 <h2>04　式に見える行はもう一度読む</h2>
@@ -66,7 +64,7 @@
 <img src="frames/math9.png" width="960" height="1240" alt="1 5 0 \times 3 = 4 5 0 画像の特徴と出力済みの記号から、 次の1記号を予測。">
 <img src="frames/math10.png" width="960" height="1240" alt="150 \times 3 = 450 終了記号が出たら完成。式は計算せず、 画像に書かれた記号をそのまま読みます。">
 </figure>
-<small>数式の予測に十分な確信度があれば採用。低い場合は文字モデルの結果を使います。</small>
+<small>数式の信頼度が低い場合は、文字モデルの結果を使います。</small>
 </section>
 <section id="learn">
 <h2>05　どうやって読み方を覚える？</h2>
@@ -76,14 +74,11 @@
 <img src="frames/learn1.png" width="960" height="1322" alt="合成データによる学習 文字 文字列と書体を選ぶ ↙ 画像を描く 正解を記録 ↘ 注 文 書 中心の座標と文字 ● 注　● 文　● 書 ↓ モデルで予測 ↓ 種類の誤差 ＋ 2 × 中心位置の誤差 ↓　誤差が小さくなるように重みを更新 誤りの例 「注文者」と予測 → 最後の「書」で誤差 30,000回　合成した行で学習 ＋16,000回　実寸で描いた文字を追加 ＋24,000回　ブラウザで組んだ単語や数値を追加 46,000回と70,000回の重みを半分ずつ平均">
 <img src="frames/learn2.png" width="960" height="1322" alt="合成データによる学習 数式 式の記号列を作る ↙ 画像を描く 正解を記録 ↘ 150 × 3 = 450 150 の次の記号 \times ↓ モデルで予測 ↓ 次の記号の予測と正解を比較 ↓　誤差が小さくなるように重みを更新 誤りの例 「＋」を高く予測 → 正解は「×」なので誤差 65,000回　合成した数式で学習 ＋36,000回　記号と文法を拡張 ＋24,000回　TeX書体やMathMLの画像を追加">
 </figure>
-<small>学習は MacBook Air M2 上の PyTorch で実施。学習済みの重みを ONNX に変換し、デモに同梱しました。</small>
 </section>
 <h2>06　実際にどこまで読めた？</h2>
 <figure id="score-frames">
 <img src="frames/score0.png" width="960" height="866" alt="評価結果 8.54 MB モデルと付加データ 1.39 秒 / 枚 M2・Chrome 平均 総合 53.04 / 100　目標 90 本文　61.79　518枚 数式　51.72　82枚 表　　45.59　354枚 OmniDocBench-JASyn 全518枚。本文の編集距離を得点化した値、数式のCDM、表のTEDSの平均が総合点です。">
 </figure>
-<p>表は構造だけなら61.80点。セルの文字も含めると45.59点に下がります。小さい文字や結合セル、縦書き、複雑な段組み、長い数式が課題です。</p>
-<p><a href="../../blog/">← 記事一覧へ</a></p>
 </main>
 </body>
 </html>

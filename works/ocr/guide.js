@@ -1,62 +1,52 @@
-let pauseCurrent = () => {}
 for (const figure of document.querySelectorAll('figure')) {
   const images = [...figure.querySelectorAll('img')]
   if (images.length < 2) continue
+
   const tabs = figure.querySelector('.tabs')
-  const last = images.length - 1
-  let index = 0
-  let timer
-  function show(next) {
-    index = next
-    images.forEach((image, i) => { image.hidden = i !== index })
-  }
-  show(0)
+  const controls = tabs || document.createElement('div')
   if (tabs) {
     tabs.classList.add('active')
-    const buttons = [...tabs.children]
-    function select(i) {
-      pauseCurrent()
-      show(i)
-      buttons.forEach((button, j) => button.setAttribute('aria-pressed', i === j))
+  } else {
+    controls.className = 'controls'
+    controls.innerHTML = '<button>← 前へ</button><span aria-live="polite"></span><button>次へ →</button>'
+    figure.append(controls)
+  }
+
+  let index = 0
+  function show(i) {
+    if (i < 0 || i >= images.length) return
+    index = i
+    images.forEach((image, j) => { image.hidden = j !== index })
+    if (tabs) {
+      Array.from(tabs.children).forEach((button, j) => button.setAttribute('aria-pressed', j === index))
+    } else {
+      const [prev, count, next] = controls.children
+      prev.disabled = index === 0
+      next.disabled = index === images.length - 1
+      count.textContent = (index + 1) + ' / ' + images.length
     }
-    buttons.forEach((button, i) => { button.onclick = () => select(i) })
-    select(0)
-    continue
   }
-  const controls = document.createElement('div')
-  controls.className = 'controls'
-  controls.innerHTML = '<button>← 前へ</button><button class="play">再生</button><button>次へ →</button><span></span>'
-  figure.append(controls)
-  const [prev, play, next, counter] = controls.children
-  function update() {
-    prev.disabled = index === 0
-    next.disabled = index === last
-    play.textContent = timer ? '一時停止' : index === last ? '再び再生' : '再生'
-    counter.textContent = (index + 1) + ' / ' + images.length
-  }
-  function pause() {
-    clearTimeout(timer)
-    timer = null
-    update()
-  }
-  function advance() {
-    if (index === last) return pause()
-    const delay = figure.id === 'math-frames' && index > 0 ? 850 : 3400
-    timer = setTimeout(() => {
-      show(index + 1)
-      advance()
-    }, delay)
-    update()
-  }
-  prev.onclick = () => { show(index - 1); pause() }
-  next.onclick = () => { show(index + 1); pause() }
-  play.onclick = () => {
-    if (timer) return pause()
-    pauseCurrent()
-    pauseCurrent = pause
-    if (index === last) show(0)
-    advance()
-  }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause() })
-  update()
+  controls.querySelectorAll('button').forEach((button, i) => {
+    button.onclick = () => show(tabs ? i : index + (i ? 1 : -1))
+  })
+  show(0)
+
+  let start
+  const zoomed = () => window.visualViewport?.scale > 1.01
+  figure.addEventListener('touchstart', event => {
+    start = event.touches.length === 1 && event.target.tagName === 'IMG' && !zoomed()
+      ? event.touches[0] : null
+  }, { passive: true })
+  figure.addEventListener('touchcancel', () => { start = null })
+  figure.addEventListener('touchend', event => {
+    const origin = start
+    start = null
+    if (!origin || event.touches.length || zoomed()) return
+    const end = event.changedTouches[0]
+    const dx = end.clientX - origin.clientX
+    const dy = end.clientY - origin.clientY
+    if (Math.abs(dx) >= 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      show(index + (dx < 0 ? 1 : -1))
+    }
+  }, { passive: true })
 }

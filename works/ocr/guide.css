@@ -6,8 +6,11 @@ figure img{display:block;width:100%;height:auto;border-radius:10px}
 figure img[hidden]{display:none}
 .controls,.tabs{display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0}
 .tabs:not(.active){display:none}
-button{border:1px solid var(--line);background:var(--paper);color:inherit;font:inherit;font-size:.91rem;padding:10px 6px;cursor:pointer;flex:1;border-radius:8px}
+button{touch-action:manipulation;min-height:44px;border:1px solid var(--line);background:var(--paper);color:inherit;font:inherit;font-size:.91rem;padding:10px 6px;cursor:pointer;flex:1;border-radius:8px}
 button:disabled{opacity:.4;cursor:default}
-button:hover:not(:disabled),button[aria-pressed=true],.play{background:var(--accent);color:var(--paper)}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
 .controls span{font-variant-numeric:tabular-nums;font-size:.86rem}
 @media print{figure img[hidden]{display:block}.tabs.active,.controls{display:none}}
+.hint{display:none}
+@media (any-pointer:coarse){.hint{display:block}}
+figure img{user-select:none;-webkit-user-select:none}
