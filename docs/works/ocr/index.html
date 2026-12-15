@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語文書OCRの仕組みと学習方法 · monokemonoke</title>
+<meta name="description" content="ブラウザで動く日本語文書OCR。レイアウト、文字、数式の3モデルと、合成画像を使った学習を図解します。">
+<link rel="stylesheet" href="../../style.css">
+<style>
+main{line-height:1.9}
+h1{line-height:1.4;font-size:clamp(1.6rem,5vw,2.1rem)}
+h2{margin-top:3rem}
+figure{margin:1.6rem 0;padding:1.2rem;background:var(--tint);border-radius:10px}
+figcaption,small{font-size:.85rem;color:var(--muted)}
+figcaption{margin-top:1rem}
+.flow,.split{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.sheet,.node{background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:5px;text-align:center}
+.sheet{display:grid;gap:12px;box-shadow:0 4px 9px #0001}
+.sheet>*{border:1px solid;padding:5px}
+.a{color:var(--accent)}
+.b{color:#037665}
+.c{color:#a64c08}
+@media(prefers-color-scheme:dark){.b{color:#6edac2}.c{color:#ffb371}}
+.output{display:grid;gap:14px;font-size:.88rem}
+code{display:block;font: .94em/1.6 monospace;color:var(--ink)}
+.arrow{text-align:center;color:var(--muted)}
+.strip{display:flex;justify-content:center;gap:6%;font: bold 2rem serif;letter-spacing:0}
+.strip span{position:relative;padding:.3em 0 .55em}
+.strip span:after{content:"";position:absolute;bottom:0;left:50%;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+.grid{background:repeating-linear-gradient(to right,transparent 0 9px,var(--line) 9px 10px);height:20px;margin:6px 0}
+.center{text-align:center}
+.split{grid-template-columns:1fr 1fr}
+.bar{display:flex;height:38px;border-radius:5px;overflow:hidden;color:white;text-align:center;font: bold 14px/38px system-ui}
+.bar span{background:#1265a5;flex:30}
+.bar span+span{background:#037665;flex:16}
+.bar span:last-child{background:#944509;flex:24}
+.merge{display:grid;grid-template-columns:46fr 24fr;text-align:right;font-size:.82rem}
+.merge span{border-right:1px solid var(--muted);padding:8px 5px 0 0}
+@media(max-width:540px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.output{text-align:center}.node{padding:8px;font-size:.88rem}figure{padding:1rem}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../">monokemonoke</a><nav><a href="../../blog/">Blog</a><a href="../../profile/">Profile</a></nav></header>
+<main>
+<time datetime="2026-12-15">2026/12/15</time>
+<h1>日本語文書OCRの仕組みと学習方法</h1>
+<p>紙面にある「2」が、表の値か、数式の指数かで、書き起こし方は変わります。そこで、文書画像から文字を読み取るOCRを、<strong>紙面を分けるモデル、文字を読むモデル、数式を読むモデル</strong>に分けました。</p>
+<figure>
+<div class="flow">
+<div class="sheet">
+<strong class="a">正方形の面積</strong>
+<div class="b">一辺　│　面積<br>2　　│　4</div>
+<div class="c" style="font:italic 1.5rem serif">S = a²</div>
+</div>
+<div class="arrow">→</div>
+<div class="output">
+<b class="a">見出し → Markdown<code># 正方形の面積</code></b>
+<b class="b">表 → HTMLのセル<code>&lt;td&gt;2&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;</code></b>
+<b class="c">数式 → LaTeX<code>S = a^{2}</code></b>
+</div>
+</div>
+<figcaption>図1　原稿と出力の対応例。表はデータ行の一部を抜粋しました。</figcaption>
+</figure>
+<p>最後にJavaScriptで読み順を決め、表と数式を含むMarkdown文書にまとめます。処理はすべてブラウザ内で完結し、画像をサーバーに送りません。</p>
+<h2>紙面のどこに何があるか</h2>
+<p>レイアウトモデルは、画像の局所的な模様を捉える畳み込みニューラルネットワーク（CNN）です。画像を縮めながら広い範囲を見て、拡大するときに途中の細かな特徴を重ねます。表全体の形と、隣り合う行のすき間の両方を捉えるためです。</p>
+<figure class="center">
+<div class="node">ページ画像</div>
+<div class="arrow">↓ 縦横をそれぞれ 1/32 まで縮小</div>
+<div class="node">紙面全体の配置を捉える</div>
+<div class="arrow">↓ 細部の特徴を足しながら 1/2 まで拡大</div>
+<div class="split"><div class="node a">行・縦列<br>↓<br>文字モデル</div><div class="node c">独立した数式<br>↓<br>数式モデル</div></div>
+<div class="node b" style="margin-top:12px">表・罫線 → セルを復元 → 文字モデル</div>
+<figcaption>図2　レイアウトの予測から認識処理への分岐。表の行と列はJavaScriptで組み立てます。</figcaption>
+</figure>
+<h2>文字の中心と種類を同時に予測する</h2>
+<p>文字モデルには、高さを32ピクセルにそろえた1行を渡します。CNNは縦方向を1段まで圧縮し、横方向には約4ピクセルごとに224個の特徴量を残します。この特徴を2つの出力層で共有します。</p>
+<figure class="center">
+<div class="strip"><span>正</span><span>方</span><span>形</span><span>の</span><span>面</span><span>積</span></div>
+<div class="grid"></div>
+<small>横位置ごとの特徴量 × 224次元</small>
+<div class="arrow">↙　　 　　 ↘</div>
+<div class="split"><div class="node"><b class="a">位置の予測</b><br>文字の中心か？</div><div class="node"><b class="a">種類の予測</b><br>6,996種のどれか？</div></div>
+<div class="arrow">↓</div>
+<strong>正方形の面積</strong>
+<figcaption>図3　青い点は文字の中心の例。認識候補を選ぶときは、辞書から集計した隣接文字の出やすさも使います。</figcaption>
+</figure>
+<h2>数式は上下の位置も手がかりにする</h2>
+<p>「a²」の2は右上にあります。数式モデルのエンコーダは、CNNで縦横をそれぞれ1/8に縮め、各特徴に上下左右の位置情報を加えます。4層のデコーダは、画像の特徴とすでに出した記号を参照し、次の記号を順番に予測します。</p>
+<figure class="center">
+<div class="flow"><div class="node c" style="font:italic 2rem serif">a²</div><div class="arrow">→</div><div class="node">画像の特徴<br>＋ 位置情報</div></div>
+<div class="arrow">↓ デコーダが順に生成</div>
+<code>a → a^ → a^{ → a^{2 → a^{2}</code>
+<figcaption>図4　上付きの位置を、数式の記述言語LaTeXの記号に変換する例。</figcaption>
+</figure>
+<h2>合成画像でどう学習させたか</h2>
+<p>原稿を自分で組版すると、画像と同時に正解も作れます。例えば「面積」と描いたときの各文字の中心座標と文字コードを記録します。文字モデルは全位置で中心かどうかを学び、正解の中心から選んだ位置で文字の種類を学びます。学習時は、種類の誤差に位置の誤差の2倍を足した値を小さくします。</p>
+<figure>
+<div class="bar"><span>30,000</span><span>16,000</span><span>24,000</span></div>
+<div class="merge"><span>累計 46,000 ↓</span><span>70,000 ↓</span></div>
+<div class="node">2時点の重みを 1 対 1 で平均</div>
+<figcaption>図5　文字モデルの学習。帯の長さは重みを更新した回数に比例します。</figcaption>
+</figure>
+<ol>
+<li><b class="a">30,000回</b>　合成した文字列で、字形と中心位置を学習。</li>
+<li><b class="b">16,000回</b>　実際の表示サイズで描いた文字を追加。</li>
+<li><b class="c">24,000回</b>　辞書の単語や数値をブラウザで組版した行も混ぜて学習。</li>
+</ol>
+<p><strong>レイアウトモデル</strong>には、合成した6,000ページを使いました。組版時に分かる行や表などの位置を正解として、18,000回更新しました。</p>
+<p><strong>数式モデル</strong>には、数式画像と元の式を対にして与えます。まず65,000回、扱う記号と文法を増やして36,000回、さらにTeX書体やMathMLによる描画を加えて24,000回更新しました。</p>
+<h2>ブラウザでの性能と課題</h2>
+<p>文字分類層の重みを8ビット整数、ほかの重みの多くを16ビット浮動小数点で保存し、付加データ込みで約8.54 MBに収めました。MacBook Air M2のChromeで、平均処理時間は1枚あたり1.39秒でした。</p>
+<p>日本語文書の評価セットOmniDocBench-JASyn全518枚で、総合スコアは<strong>53.04 / 100</strong>。目標の90点には届きませんでした。</p>
+<figure>
+<div>本文　61.79 <small>（518枚）</small></div>
+<div style="background:var(--accent);width:61.79%;height:9px"></div>
+<div>数式　51.72 <small>（82枚）</small></div>
+<div style="background:#bc6724;width:51.72%;height:9px"></div>
+<div>表　　45.59 <small>（354枚）</small></div>
+<div style="background:#098678;width:45.59%;height:9px"></div>
+<figcaption>図6　総合点は本文の編集距離を得点に換算した値、数式の一致度（CDM）、表の類似度（TEDS）の平均です。</figcaption>
+</figure>
+<p>特に難しかったのが表です。構造だけを評価すると61.80点ですが、セルの中身まで含めると45.59点に下がります。小さな文字や結合セルのほか、縦書きや複雑な段組み、長い数式にも課題が残っています。</p>
+<p><a href="../../blog/">← 記事一覧へ</a></p>
+</main>
+</body>
+</html>
