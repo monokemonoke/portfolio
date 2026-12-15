@@ -6,137 +6,83 @@
 <title>日本語文書OCRの仕組みと学習方法 · monokemonoke</title>
 <meta name="description" content="ブラウザで動く日本語文書OCR。レイアウト、文字、数式の3モデルと、合成画像を使った学習を図解します。">
 <link rel="stylesheet" href="../../style.css">
-<style>
-main{line-height:1.9}
-h1{line-height:1.4;font-size:clamp(1.6rem,5vw,2.1rem)}
-h2{margin-top:3rem}
-figure{margin:1.6rem 0;padding:1.2rem;background:var(--tint);border-radius:10px}
-figcaption,small{font-size:.85rem;color:var(--muted)}
-figcaption{margin-top:1rem}
-.flow,.split{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.node{background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:5px;text-align:center}
- .routes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.route{background:var(--paper);border:1px solid var(--line);border-top:3px solid currentColor;padding:14px;border-radius:5px}
-.route table{border-collapse:collapse;margin:auto;font:1rem/1.5 system-ui;color:var(--ink)}
-.route td,.route th{border:1px solid var(--muted);padding:3px 14px}
-.sample{height:96px;display:grid;place-items:center;color:var(--ink);font:italic 2rem serif}
-.route mark{background:#ffe494;color:#322500;padding:0 .15em;font-weight:bold}
-.route p{color:var(--ink);font-size:.92rem;line-height:1.65;margin:6px auto 14px}
-.route code{background:var(--tint);padding:10px 0;margin-top:6px}
-@media(max-width:560px){.routes{grid-template-columns:1fr}}
-.a{color:var(--accent)}
-.b{color:#037665}
-.c{color:#a64c08}
-@media(prefers-color-scheme:dark){.b{color:#6edac2}.c{color:#ffb371}}
-.output{display:grid;gap:14px;font-size:.88rem}
-code{display:block;font: .94em/1.6 monospace;color:var(--ink)}
-.arrow{text-align:center;color:var(--muted)}
-.strip{display:flex;justify-content:center;gap:6%;font: bold 2rem serif;letter-spacing:0}
-.strip span{position:relative;padding:.3em 0 .55em}
-.strip span:after{content:"";position:absolute;bottom:0;left:50%;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
-.grid{background:repeating-linear-gradient(to right,transparent 0 9px,var(--line) 9px 10px);height:20px;margin:6px 0}
-.center{text-align:center}
-.split{grid-template-columns:1fr 1fr}
-.bar{display:flex;height:38px;border-radius:5px;overflow:hidden;color:white;text-align:center;font: bold 14px/38px system-ui}
-.bar span{background:#1265a5;flex:30}
-.bar span+span{background:#037665;flex:16}
-.bar span:last-child{background:#944509;flex:24}
-.merge{display:grid;grid-template-columns:46fr 24fr;text-align:right;font-size:.82rem}
-.merge span{border-right:1px solid var(--muted);padding:8px 5px 0 0}
-@media(max-width:540px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.node{padding:8px;font-size:.88rem}figure{padding:1rem}}
-</style>
+<link rel="stylesheet" href="guide.css">
+<script defer src="guide.js"></script>
 </head>
 <body>
 <header><a class="brand" href="../../">monokemonoke</a><nav><a href="../../blog/">Blog</a><a href="../../profile/">Profile</a></nav></header>
 <main>
 <time datetime="2026-12-15">2026/12/15</time>
 <h1>日本語文書OCRの仕組みと学習方法</h1>
-<p>紙面にある「2」が、表の値か、数式の指数かで、書き起こし方は変わります。そこで、文書画像から文字を読み取るOCRを、<strong>紙面を分けるモデル、文字を読むモデル、数式を読むモデル</strong>に分けました。</p>
-<figure class="center">
-<strong>同じ「2」をどう読み分ける？</strong>
-<div class="arrow">↓ レイアウトモデルが表と数式を見つける</div>
-<div class="routes">
-<div class="route b">
-<strong>表の中の「2」</strong>
-<div class="sample"><table aria-label="正方形の一辺と面積"><tr><th>一辺</th><th>面積</th></tr><tr><td><mark>2</mark></td><td>4</td></tr></table></div>
-↓<br><strong>文字モデル</strong>
-<p>罫線からセルを切り出し、中の数字を読みます。</p>
-↓<br><strong>表の値として保存</strong>
-<code>&lt;td&gt;<mark>2</mark>&lt;/td&gt;</code>
-<p>HTMLの &lt;td&gt; は表の1マスです。</p>
-</div>
-<div class="route c">
-<strong>右上にある「2」</strong>
-<div class="sample"><span>S = a<sup><mark>2</mark></sup></span></div>
-↓<br><strong>数式モデル</strong>
-<p>式全体を見て、数字が a の右上にあることも読み取ります。</p>
-↓<br><strong>指数として保存</strong>
-<code>S = a^{<mark>2</mark>}</code>
-<p>LaTeXの ^{2} は「2乗」を表します。</p>
-</div>
-</div>
-<figcaption>図1　黄色の「2」は、表では一辺の長さ、数式では一辺を何乗するかを表します。</figcaption>
+<p>注文書の画像を貼り付けてから、編集できる文書になるまでを追います。</p>
+<small>「再生」で処理の流れを追えます。注文書と予測結果は説明用の例です。</small>
+
+<section id="page">
+<h2>01　画像を貼り付けると？</h2>
+<figure id="page-frames">
+<img src="frames/page0.png" width="960" height="986" alt="画像を貼り付ける 画像を開いてプレビューを表示。 ここで「読み取る」を押します。">
+<img src="frames/page1.png" width="960" height="986" alt="傾きを補正 → 白黒の濃淡に変換 文字の大きさを見積もり、ページを縮尺調整。 縦横が32の倍数になるよう余白を足します。">
+<img src="frames/page2.png" width="960" height="986" alt="レイアウトモデル → 領域を検出 見出し・表・数式の候補を分け、 JavaScriptで読む順番を決めます。">
+<img src="frames/page3.png" width="960" height="986" alt="① 見出し → 文字モデル ## 注文書 大きな文字や見出しの予測を手がかりに ## を追加。">
+<img src="frames/page4.png" width="960" height="986" alt="② 表 → セルごとに文字モデル 罫線などから行と列を復元 → HTMLに変換  ノート ｜ 150円 ｜ 3冊">
+<img src="frames/page5.png" width="960" height="986" alt="③ 式 → 文字モデル → 数式モデル 数式らしい行だけ追加で解析。 式を表す言語 LaTeX で書き出します。">
+<img src="frames/page6.png" width="960" height="986" alt="編集できる Markdown が完成 見出し ＋ 表 ＋ 数式を読み順に連結。 デモで修正 → コピーまたは .md で保存">
 </figure>
-<p>最後にJavaScriptで読み順を決め、表と数式を含むMarkdown文書にまとめます。処理はすべてブラウザ内で完結し、画像をサーバーに送りません。</p>
-<h2>紙面のどこに何があるか</h2>
-<p>レイアウトモデルは、画像の局所的な模様を捉える畳み込みニューラルネットワーク（CNN）です。画像を縮めながら広い範囲を見て、拡大するときに途中の細かな特徴を重ねます。表全体の形と、隣り合う行のすき間の両方を捉えるためです。</p>
-<figure class="center">
-<div class="node">ページ画像</div>
-<div class="arrow">↓ 縦横をそれぞれ 1/32 まで縮小</div>
-<div class="node">紙面全体の配置を捉える</div>
-<div class="arrow">↓ 細部の特徴を足しながら 1/2 まで拡大</div>
-<div class="split"><div class="node a">行・縦列<br>↓<br>文字モデル</div><div class="node c">独立した数式<br>↓<br>数式モデル</div></div>
-<div class="node b" style="margin-top:12px">表・罫線 → セルを復元 → 文字モデル</div>
-<figcaption>図2　レイアウトの予測から認識処理への分岐。表の行と列はJavaScriptで組み立てます。</figcaption>
+<small>ブラウザ内で完結　·　Canvas で画像処理 → ONNX Runtime Web でモデルを実行</small>
+</section>
+<section id="layout">
+<h2>02　表はどこにある？</h2>
+<figure id="layout-frames">
+<img src="frames/layout0.png" width="960" height="1178" alt="1枚の画像を CNN に渡す 小さな線や文字の輪郭を拾います。">
+<img src="frames/layout1.png" width="960" height="1178" alt="↓ 5段階で縦横を 1/32 まで縮小 離れた罫線もまとめて見えるので、 表全体の形を捉えられます。">
+<img src="frames/layout2.png" width="960" height="1178" alt="↑ 4段階で 1/2 まで拡大 同じ縮尺の特徴を横から受け取り、 細い罫線や行のすき間を補います。">
+<img src="frames/layout3.png" width="960" height="1178" alt="12枚の地図を出力（上は3枚の例） 10枚は行や表などの確率、 残り2枚は文字サイズと位置のずれを表します。">
+<img src="frames/layout4.png" width="960" height="1178" alt="予測マップ → 読み取る範囲 JavaScriptで反応の強い場所をまとめ、 元の画像から行やセルを切り出します。">
 </figure>
-<h2>文字の中心と種類を同時に予測する</h2>
-<p>文字モデルには、高さを32ピクセルにそろえた1行を渡します。CNNは縦方向を1段まで圧縮し、横方向には約4ピクセルごとに224個の特徴量を残します。この特徴を2つの出力層で共有します。</p>
-<figure class="center">
-<div class="strip"><span>正</span><span>方</span><span>形</span><span>の</span><span>面</span><span>積</span></div>
-<div class="grid"></div>
-<small>横位置ごとの特徴量 × 224次元</small>
-<div class="arrow">↙　　 　　 ↘</div>
-<div class="split"><div class="node"><b class="a">位置の予測</b><br>文字の中心か？</div><div class="node"><b class="a">種類の予測</b><br>6,996種のどれか？</div></div>
-<div class="arrow">↓</div>
-<strong>正方形の面積</strong>
-<figcaption>図3　青い点は文字の中心の例。認識候補を選ぶときは、辞書から集計した隣接文字の出やすさも使います。</figcaption>
+<small>レイアウトモデル　·　CNNは小さなフィルターを画像上で動かし、線や形の特徴を拾います。1/2 などの数字は縦横の縮尺です。</small>
+</section>
+<section id="line">
+<h2>03　「注文書」の3文字をどう読む？</h2>
+<figure id="line-frames">
+<img src="frames/line0.png" width="960" height="1062" alt="見出しを1行切り出す 行の高さを基本22 pxに調整。 上下に余白を入れ、高さ32 pxにそろえます。">
+<img src="frames/line1.png" width="960" height="1062" alt="縦方向を1段まで圧縮 横方向の位置を残しながら、 線の向きや形を数値に変えます。">
+<img src="frames/line2.png" width="960" height="1062" alt="同じ特徴から2つを同時に予測 左は文字の中心らしさ。右はその位置で 6,996種類のうちどの文字らしいか。">
+<img src="frames/line3.png" width="960" height="1062" alt="近くの反応をまとめる → 注文書 中心付近の候補をまとめ、左から並べます。 隣り合う文字の出やすさも候補選びに使います。">
 </figure>
-<h2>数式は上下の位置も手がかりにする</h2>
-<p>「a²」の2は右上にあります。数式モデルのエンコーダは、CNNで縦横をそれぞれ1/8に縮め、各特徴に上下左右の位置情報を加えます。4層のデコーダは、画像の特徴とすでに出した記号を参照し、次の記号を順番に予測します。</p>
-<figure class="center">
-<div class="flow"><div class="node c" style="font:italic 2rem serif">a²</div><div class="arrow">→</div><div class="node">画像の特徴<br>＋ 位置情報</div></div>
-<div class="arrow">↓ デコーダが順に生成</div>
-<code>a → a^ → a^{ → a^{2 → a^{2}</code>
-<figcaption>図4　上付きの位置を、数式の記述言語LaTeXの記号に変換する例。</figcaption>
+<small>表の中も同じモデルで、セル内の行を読み取ります。</small>
+</section>
+<section id="math">
+<h2>04　式に見える行はもう一度読む</h2>
+<figure id="math-frames">
+<img src="frames/math0.png" width="960" height="1240" alt="画像 → 特徴の地図 式を画像のまま渡し、記号の形と位置を記録。">
+<img src="frames/math1.png" width="960" height="1240" alt="1 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math2.png" width="960" height="1240" alt="1 5 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math3.png" width="960" height="1240" alt="1 5 0 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math4.png" width="960" height="1240" alt="1 5 0 \times 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math5.png" width="960" height="1240" alt="1 5 0 \times 3 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math6.png" width="960" height="1240" alt="1 5 0 \times 3 = 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math7.png" width="960" height="1240" alt="1 5 0 \times 3 = 4 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math8.png" width="960" height="1240" alt="1 5 0 \times 3 = 4 5 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math9.png" width="960" height="1240" alt="1 5 0 \times 3 = 4 5 0 画像の特徴と出力済みの記号から、 次の1記号を予測。">
+<img src="frames/math10.png" width="960" height="1240" alt="150 \times 3 = 450 終了記号が出たら完成。式は計算せず、 画像に書かれた記号をそのまま読みます。">
 </figure>
-<h2>合成画像でどう学習させたか</h2>
-<p>原稿を自分で組版すると、画像と同時に正解も作れます。例えば「面積」と描いたときの各文字の中心座標と文字コードを記録します。文字モデルは全位置で中心かどうかを学び、正解の中心から選んだ位置で文字の種類を学びます。学習時は、種類の誤差に位置の誤差の2倍を足した値を小さくします。</p>
-<figure>
-<div class="bar"><span>30,000</span><span>16,000</span><span>24,000</span></div>
-<div class="merge"><span>累計 46,000 ↓</span><span>70,000 ↓</span></div>
-<div class="node">2時点の重みを 1 対 1 で平均</div>
-<figcaption>図5　文字モデルの学習。帯の長さは重みを更新した回数に比例します。</figcaption>
+<small>数式の予測に十分な確信度があれば採用。低い場合は文字モデルの結果を使います。</small>
+</section>
+<section id="learn">
+<h2>05　どうやって読み方を覚える？</h2>
+<figure id="learn-frames">
+<div class="tabs"><button>レイアウト</button><button>文字</button><button>数式</button></div>
+<img src="frames/learn0.png" width="960" height="1322" alt="合成データによる学習 レイアウト 紙面の配置を決める ↙ 画像を描く 正解を記録 ↘ 注文書 ▤ ▤ ▤ 150 × 3 = 450 見出し・表・式の場所 ＋ サイズと位置 ↓ モデルで予測 ↓ 領域の重なりと位置のずれを比較 ↓　誤差が小さくなるように重みを更新 誤りの例 表の端が足りない → 境界の誤差が増える 6,000ページを合成 18,000回更新 → レイアウトモデル">
+<img src="frames/learn1.png" width="960" height="1322" alt="合成データによる学習 文字 文字列と書体を選ぶ ↙ 画像を描く 正解を記録 ↘ 注 文 書 中心の座標と文字 ● 注　● 文　● 書 ↓ モデルで予測 ↓ 種類の誤差 ＋ 2 × 中心位置の誤差 ↓　誤差が小さくなるように重みを更新 誤りの例 「注文者」と予測 → 最後の「書」で誤差 30,000回　合成した行で学習 ＋16,000回　実寸で描いた文字を追加 ＋24,000回　ブラウザで組んだ単語や数値を追加 46,000回と70,000回の重みを半分ずつ平均">
+<img src="frames/learn2.png" width="960" height="1322" alt="合成データによる学習 数式 式の記号列を作る ↙ 画像を描く 正解を記録 ↘ 150 × 3 = 450 150 の次の記号 \times ↓ モデルで予測 ↓ 次の記号の予測と正解を比較 ↓　誤差が小さくなるように重みを更新 誤りの例 「＋」を高く予測 → 正解は「×」なので誤差 65,000回　合成した数式で学習 ＋36,000回　記号と文法を拡張 ＋24,000回　TeX書体やMathMLの画像を追加">
 </figure>
-<ol>
-<li><b class="a">30,000回</b>　合成した文字列で、字形と中心位置を学習。</li>
-<li><b class="b">16,000回</b>　実際の表示サイズで描いた文字を追加。</li>
-<li><b class="c">24,000回</b>　辞書の単語や数値をブラウザで組版した行も混ぜて学習。</li>
-</ol>
-<p><strong>レイアウトモデル</strong>には、合成した6,000ページを使いました。組版時に分かる行や表などの位置を正解として、18,000回更新しました。</p>
-<p><strong>数式モデル</strong>には、数式画像と元の式を対にして与えます。まず65,000回、扱う記号と文法を増やして36,000回、さらにTeX書体やMathMLによる描画を加えて24,000回更新しました。</p>
-<h2>ブラウザでの性能と課題</h2>
-<p>文字分類層の重みを8ビット整数、ほかの重みの多くを16ビット浮動小数点で保存し、付加データ込みで約8.54 MBに収めました。MacBook Air M2のChromeで、平均処理時間は1枚あたり1.39秒でした。</p>
-<p>日本語文書の評価セットOmniDocBench-JASyn全518枚で、総合スコアは<strong>53.04 / 100</strong>。目標の90点には届きませんでした。</p>
-<figure>
-<div>本文　61.79 <small>（518枚）</small></div>
-<div style="background:var(--accent);width:61.79%;height:9px"></div>
-<div>数式　51.72 <small>（82枚）</small></div>
-<div style="background:#bc6724;width:51.72%;height:9px"></div>
-<div>表　　45.59 <small>（354枚）</small></div>
-<div style="background:#098678;width:45.59%;height:9px"></div>
-<figcaption>図6　総合点は本文の編集距離を得点に換算した値、数式の一致度（CDM）、表の類似度（TEDS）の平均です。</figcaption>
+<small>学習は MacBook Air M2 上の PyTorch で実施。学習済みの重みを ONNX に変換し、デモに同梱しました。</small>
+</section>
+<h2>06　実際にどこまで読めた？</h2>
+<figure id="score-frames">
+<img src="frames/score0.png" width="960" height="866" alt="評価結果 8.54 MB モデルと付加データ 1.39 秒 / 枚 M2・Chrome 平均 総合 53.04 / 100　目標 90 本文　61.79　518枚 数式　51.72　82枚 表　　45.59　354枚 OmniDocBench-JASyn 全518枚。本文の編集距離を得点化した値、数式のCDM、表のTEDSの平均が総合点です。">
 </figure>
-<p>特に難しかったのが表です。構造だけを評価すると61.80点ですが、セルの中身まで含めると45.59点に下がります。小さな文字や結合セルのほか、縦書きや複雑な段組み、長い数式にも課題が残っています。</p>
+<p>表は構造だけなら61.80点。セルの文字も含めると45.59点に下がります。小さい文字や結合セル、縦書き、複雑な段組み、長い数式が課題です。</p>
 <p><a href="../../blog/">← 記事一覧へ</a></p>
 </main>
 </body>
