@@ -14,9 +14,16 @@ figure{margin:1.6rem 0;padding:1.2rem;background:var(--tint);border-radius:10px}
 figcaption,small{font-size:.85rem;color:var(--muted)}
 figcaption{margin-top:1rem}
 .flow,.split{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.sheet,.node{background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:5px;text-align:center}
-.sheet{display:grid;gap:12px;box-shadow:0 4px 9px #0001}
-.sheet>*{border:1px solid;padding:5px}
+.node{background:var(--paper);border:1px solid var(--line);padding:14px;border-radius:5px;text-align:center}
+ .routes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.route{background:var(--paper);border:1px solid var(--line);border-top:3px solid currentColor;padding:14px;border-radius:5px}
+.route table{border-collapse:collapse;margin:auto;font:1rem/1.5 system-ui;color:var(--ink)}
+.route td,.route th{border:1px solid var(--muted);padding:3px 14px}
+.sample{height:96px;display:grid;place-items:center;color:var(--ink);font:italic 2rem serif}
+.route mark{background:#ffe494;color:#322500;padding:0 .15em;font-weight:bold}
+.route p{color:var(--ink);font-size:.92rem;line-height:1.65;margin:6px auto 14px}
+.route code{background:var(--tint);padding:10px 0;margin-top:6px}
+@media(max-width:560px){.routes{grid-template-columns:1fr}}
 .a{color:var(--accent)}
 .b{color:#037665}
 .c{color:#a64c08}
@@ -36,7 +43,7 @@ code{display:block;font: .94em/1.6 monospace;color:var(--ink)}
 .bar span:last-child{background:#944509;flex:24}
 .merge{display:grid;grid-template-columns:46fr 24fr;text-align:right;font-size:.82rem}
 .merge span{border-right:1px solid var(--muted);padding:8px 5px 0 0}
-@media(max-width:540px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.output{text-align:center}.node{padding:8px;font-size:.88rem}figure{padding:1rem}}
+@media(max-width:540px){.flow{grid-template-columns:1fr}.flow .arrow{transform:rotate(90deg)}.node{padding:8px;font-size:.88rem}figure{padding:1rem}}
 </style>
 </head>
 <body>
@@ -45,21 +52,30 @@ code{display:block;font: .94em/1.6 monospace;color:var(--ink)}
 <time datetime="2026-12-15">2026/12/15</time>
 <h1>日本語文書OCRの仕組みと学習方法</h1>
 <p>紙面にある「2」が、表の値か、数式の指数かで、書き起こし方は変わります。そこで、文書画像から文字を読み取るOCRを、<strong>紙面を分けるモデル、文字を読むモデル、数式を読むモデル</strong>に分けました。</p>
-<figure>
-<div class="flow">
-<div class="sheet">
-<strong class="a">正方形の面積</strong>
-<div class="b">一辺　│　面積<br>2　　│　4</div>
-<div class="c" style="font:italic 1.5rem serif">S = a²</div>
+<figure class="center">
+<strong>同じ「2」をどう読み分ける？</strong>
+<div class="arrow">↓ レイアウトモデルが表と数式を見つける</div>
+<div class="routes">
+<div class="route b">
+<strong>表の中の「2」</strong>
+<div class="sample"><table aria-label="正方形の一辺と面積"><tr><th>一辺</th><th>面積</th></tr><tr><td><mark>2</mark></td><td>4</td></tr></table></div>
+↓<br><strong>文字モデル</strong>
+<p>罫線からセルを切り出し、中の数字を読みます。</p>
+↓<br><strong>表の値として保存</strong>
+<code>&lt;td&gt;<mark>2</mark>&lt;/td&gt;</code>
+<p>HTMLの &lt;td&gt; は表の1マスです。</p>
 </div>
-<div class="arrow">→</div>
-<div class="output">
-<b class="a">見出し → Markdown<code># 正方形の面積</code></b>
-<b class="b">表 → HTMLのセル<code>&lt;td&gt;2&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;</code></b>
-<b class="c">数式 → LaTeX<code>S = a^{2}</code></b>
+<div class="route c">
+<strong>右上にある「2」</strong>
+<div class="sample"><span>S = a<sup><mark>2</mark></sup></span></div>
+↓<br><strong>数式モデル</strong>
+<p>式全体を見て、数字が a の右上にあることも読み取ります。</p>
+↓<br><strong>指数として保存</strong>
+<code>S = a^{<mark>2</mark>}</code>
+<p>LaTeXの ^{2} は「2乗」を表します。</p>
 </div>
 </div>
-<figcaption>図1　原稿と出力の対応例。表はデータ行の一部を抜粋しました。</figcaption>
+<figcaption>図1　黄色の「2」は、表では一辺の長さ、数式では一辺を何乗するかを表します。</figcaption>
 </figure>
 <p>最後にJavaScriptで読み順を決め、表と数式を含むMarkdown文書にまとめます。処理はすべてブラウザ内で完結し、画像をサーバーに送りません。</p>
 <h2>紙面のどこに何があるか</h2>
